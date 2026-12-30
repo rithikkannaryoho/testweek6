@@ -143,7 +143,7 @@ def advance(run_id):
             except json.JSONDecodeError:
                 args, obs = {}, {"error": "arguments were not valid JSON"}
             else:
-                obs = tools.execute_tool(name, args, run_id)
+                obs = ({"error": f"tool '{name}' is not available to this agent"} if state.get("tool_names") and name not in state["tool_names"] else tools.execute_tool(name, args, run_id))
             if isinstance(obs, dict) and obs.get("terminal"):
                 pid = add_pending(run_id, name, args, call["id"])
                 obs = {**obs, "pending_action_id": pid}
